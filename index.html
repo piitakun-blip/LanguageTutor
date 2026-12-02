@@ -1,6 +1,7 @@
 
 
 
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -7439,12 +7440,12 @@ if (window.matchMedia("(max-width:700px)").matches) {
                     <span id="api-status-dot" class="inline-block w-2.5 h-2.5 bg-emerald-400 rounded-full animate-ping"></span>
                     <span id="api-status-text">Active: Free Translation (No Key)</span>
                 </div>
-                <button id="settings-button" onclick="toggleSettingsPanel()" class="px-3 py-2 gap-2 transition rounded-lg flex items-center justify-center border shadow-sm" title="Insert or update API key">
+                <button id="settings-button" onclick="toggleSettingsPanel()" class="px-3 py-2 gap-2 transition rounded-lg flex items-center justify-center border shadow-sm" title="Language Tutor services">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.43l-1.003.828c-.293.241-.438.613-.43.992a7.723 7.723 0 010 .255c-.008.378.137.75.43.991l1.004.827c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.43l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.52 0 010-.255c.007-.378-.138-.75-.43-.991l-1.004-.827a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.645-.869l.214-1.28z"></path>
                         <path stroke-linecap="round" stroke-linejoin="round" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path>
                     </svg>
-                    <span class="settings-button-label hidden sm:inline text-xs font-bold whitespace-nowrap">Insert API Key</span>
+                    <span class="settings-button-label hidden sm:inline text-xs font-bold whitespace-nowrap">Services</span>
                 </button>
             </div>
         </div>
@@ -7453,86 +7454,10 @@ if (window.matchMedia("(max-width:700px)").matches) {
     <!-- Settings Panel (Hidden by default, saved in localStorage) -->
     <div id="settings-panel" class="hidden bg-slate-800 border-b border-slate-700 text-slate-100 animate-fadeIn">
         <div class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
-            <div>
-                <div class="text-amber-400 font-bold text-sm">Services & API Keys</div>
-                <p class="text-xs text-slate-300 mt-1 leading-relaxed">
-                    Translation and AI are separate. Google Cloud Translation handles routine English ↔ German translation.
-                    The selected AI provider is used only for grammar correction, optional phrase explanations, and Tutor chat.
-                    Keys are stored only in this browser, but a static GitHub Pages app cannot protect browser-side API keys like a private backend can.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <section class="bg-slate-900/60 border border-slate-700 rounded-xl p-4 space-y-3">
-                    <div>
-                        <div class="font-bold text-sm text-emerald-300">Google Cloud Translation</div>
-                        <div class="text-[11px] text-slate-400 mt-1">Optional. Uses Cloud Translation Basic v2. Without a key, the app keeps its existing free/public translation fallbacks.</div>
-                    </div>
-                    <input type="password" id="google-translate-api-key-input"
-                        class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-base sm:text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-emerald-400"
-                        placeholder="Google Cloud Translation API key">
-                    <div class="flex gap-2">
-                        <button type="button" onclick="saveTranslationKey()" class="px-4 py-2.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold text-xs rounded-lg">Save & Test Translation</button>
-                        <button type="button" onclick="clearTranslationKey()" class="px-3 py-2.5 bg-slate-700 hover:bg-rose-600 text-white font-bold text-xs rounded-lg">Wipe</button>
-                    </div>
-                    <div id="translation-key-status" class="text-[11px] text-slate-400">Public fallback mode</div>
-                </section>
-
-                <section class="bg-slate-900/60 border border-slate-700 rounded-xl p-4 space-y-3">
-                    <div>
-                        <div class="font-bold text-sm text-amber-300">Chat with Tutor — AI Provider</div>
-                        <div class="text-[11px] text-slate-400 mt-1">Choose Gemini, OpenAI, or Anthropic below. The API-key box changes to match the provider you select, and each provider can keep its own saved key.</div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                        <select id="ai-provider-select" onchange="syncProviderSettingsUI()"
-                            class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-base sm:text-xs text-white focus:outline-none focus:border-amber-400">
-                            <option value="gemini">Google Gemini</option>
-                            <option value="openai">OpenAI</option>
-                            <option value="anthropic">Anthropic Claude</option>
-                        </select>
-                        <input id="ai-model-input" type="text"
-                            class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-base sm:text-xs font-mono text-white focus:outline-none focus:border-amber-400"
-                            aria-label="AI model">
-                    </div>
-
-                    <label for="ai-api-key-input" id="ai-api-key-label" class="block text-[11px] font-bold text-slate-300">Gemini API Key</label>
-                    <input type="password" id="ai-api-key-input"
-                        class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-base sm:text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-amber-400"
-                        placeholder="API key for selected AI provider">
-
-                    <div class="flex gap-2">
-                        <button type="button" onclick="saveAISettings()" class="px-4 py-2.5 bg-amber-500 hover:bg-amber-600 text-slate-950 font-bold text-xs rounded-lg">Save & Test AI</button>
-                        <button type="button" onclick="clearActiveAIKey()" class="px-3 py-2.5 bg-slate-700 hover:bg-rose-600 text-white font-bold text-xs rounded-lg">Wipe</button>
-                    </div>
-                    <div id="ai-provider-status" class="text-[11px] text-slate-400">No AI provider configured</div>
-                </section>
-            </div>
-
-            <section class="bg-slate-900/60 border border-slate-700 rounded-xl p-4 space-y-3">
-                <div>
-                    <div class="font-bold text-sm text-violet-300">GPT-Live Voice Gateway</div>
-                    <div class="text-[11px] text-slate-400 mt-1 leading-relaxed">
-                        Optional. Paste your Cloudflare Worker URL here to enable natural full-duplex OpenAI Live voice.
-                        Your permanent OpenAI API key stays in Cloudflare. If this gateway is blank or unavailable,
-                        LanguageTutor automatically keeps the existing browser voice system as a fallback.
-                    </div>
-                </div>
-                <input type="url" id="live-gateway-url-input"
-                    class="w-full px-3 py-2.5 rounded-lg bg-slate-950 border border-slate-700 text-base sm:text-xs font-mono text-white placeholder-slate-500 focus:outline-none focus:border-violet-400"
-                    placeholder="https://languagetutor-live.YOUR-SUBDOMAIN.workers.dev">
-                <div class="flex flex-wrap gap-2">
-                    <button type="button" onclick="saveLiveGatewaySettings()"
-                        class="px-4 py-2.5 bg-violet-500 hover:bg-violet-600 text-white font-bold text-xs rounded-lg">
-                        Save &amp; Test Live Voice
-                    </button>
-                    <button type="button" onclick="clearLiveGatewaySettings()"
-                        class="px-3 py-2.5 bg-slate-700 hover:bg-rose-600 text-white font-bold text-xs rounded-lg">
-                        Clear
-                    </button>
-                </div>
-                <div id="live-gateway-status" class="text-[11px] text-slate-400">Not configured</div>
-            </section>
+            <strong>Language Tutor services</strong>
+            <p>Text tutoring and live voice use the Phrase Mapper gateway. Translation uses public translation services.</p>
+            <button type="button" onclick="saveLiveGatewaySettings()">Test gateway connection</button>
+            <span id="live-gateway-status" role="status"></span>
         </div>
     </div>
 
@@ -8001,7 +7926,7 @@ if (window.matchMedia("(max-width:700px)").matches) {
                 <div id="chat-locked-overlay" class="absolute inset-3 bg-slate-50/95 rounded-xl flex flex-col items-center justify-center p-6 text-center z-20 space-y-2">
                     <svg class="w-8 h-8 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg"><path stroke-linecap="round" stroke-linejoin="round" d="M16.5 10.5V6.75a4.5 4.5 0 10-9 0v3.75m-.75 11.25h10.5a2.25 2.25 0 002.25-2.25v-6.75a2.25 2.25 0 00-2.25-2.25H6.75a2.25 2.25 0 00-2.25 2.25v6.75a2.25 2.25 0 002.25 2.25z"></path></svg>
                     <span class="text-xs font-bold text-slate-700">AI Tutor Locked</span>
-                    <p class="text-[10px] text-slate-400 leading-relaxed max-w-[240px]">Choose an AI provider in Settings and save its API key to unlock the Tutor.</p>
+                    <p class="text-[10px] text-slate-400 leading-relaxed max-w-[240px]">Check the tutor gateway connection.</p>
                 </div>
 
                 <!-- UNIFIED CONVERSATION: voice + typed input -->
@@ -8795,18 +8720,7 @@ if (window.matchMedia("(max-width:700px)").matches) {
         let vocabularyList = []; // Array of saved items
         let chatHistory = []; // Chat history with AI tutor
 
-        const AI_DEFAULT_MODELS = {
-            gemini: "gemini-3.6-flash",
-            openai: "gpt-5.6-luna",
-            anthropic: "claude-haiku-4-5-20251001"
-        };
-
-        const sessionSecrets = {
-            translation: "",
-            gemini: "",
-            openai: "",
-            anthropic: ""
-        };
+        const tutorGateway = "https://phrase-mapper.piitakun.workers.dev";
 
         function safeStorageGet(name) {
             try { return localStorage.getItem(name) || ""; }
@@ -8824,59 +8738,7 @@ if (window.matchMedia("(max-width:700px)").matches) {
             }
         }
 
-        function getSelectedAIProvider() {
-            return safeStorageGet("deutschlerner_ai_provider") || "gemini";
-        }
-
-        function setSelectedAIProvider(provider) {
-            safeStorageSet("deutschlerner_ai_provider", provider);
-        }
-
-        function providerKeyStorageName(provider) {
-            return "deutschlerner_" + provider + "_api_key";
-        }
-
-        function getProviderKey(provider) {
-            const modern = safeStorageGet(providerKeyStorageName(provider));
-            if (modern) return modern;
-
-            // One-time compatibility with the previous Gemini-only build.
-            if (provider === "gemini") {
-                const legacy = safeStorageGet("deutschlerner_gemini_api_key");
-                if (legacy) return legacy;
-            }
-            return sessionSecrets[provider] || "";
-        }
-
-        function setProviderKey(provider, value) {
-            sessionSecrets[provider] = value || "";
-            safeStorageSet(providerKeyStorageName(provider), value || "");
-            if (provider === "gemini" && value) {
-                // Keep old installations working without duplicating future writes.
-                safeStorageSet("deutschlerner_gemini_api_key", "");
-            }
-        }
-
-        function getProviderModel(provider) {
-            return safeStorageGet("deutschlerner_" + provider + "_model") || AI_DEFAULT_MODELS[provider];
-        }
-
-        function setProviderModel(provider, model) {
-            safeStorageSet("deutschlerner_" + provider + "_model", model || AI_DEFAULT_MODELS[provider]);
-        }
-
-        function getActiveAIKey() {
-            return getProviderKey(getSelectedAIProvider());
-        }
-
-        function getTranslationKey() {
-            return safeStorageGet("deutschlerner_google_translate_api_key") || sessionSecrets.translation || "";
-        }
-
-        function setTranslationKey(value) {
-            sessionSecrets.translation = value || "";
-            safeStorageSet("deutschlerner_google_translate_api_key", value || "");
-        }
+        function hasTutorGateway() { return Boolean(tutorGateway); }
 
         // Quiz Arena variables
         let quizType = "flashcard";
@@ -8892,276 +8754,26 @@ if (window.matchMedia("(max-width:700px)").matches) {
             if (!panel.classList.contains("hidden")) populateServiceSettings();
         }
 
-        function populateServiceSettings() {
-            const provider = getSelectedAIProvider();
-            const providerSelect = document.getElementById("ai-provider-select");
-            if (providerSelect) providerSelect.value = provider;
-
-            const translationInput = document.getElementById("google-translate-api-key-input");
-            if (translationInput) translationInput.value = getTranslationKey();
-
-            syncProviderSettingsUI();
-            updateApiStatusHeader();
-            if(typeof syncLiveGatewaySettingsUI==="function")syncLiveGatewaySettingsUI();
-        }
-
-        function syncProviderSettingsUI() {
-            const select = document.getElementById("ai-provider-select");
-            const provider = select ? select.value : getSelectedAIProvider();
-            const modelInput = document.getElementById("ai-model-input");
-            const keyInput = document.getElementById("ai-api-key-input");
-
-            if (modelInput) modelInput.value = getProviderModel(provider);
-            if (keyInput) {
-                keyInput.value = getProviderKey(provider);
-                const labels = {
-                    gemini: "Gemini API Key",
-                    openai: "OpenAI API Key",
-                    anthropic: "Anthropic Claude API Key"
-                };
-                keyInput.placeholder = "Paste " + (labels[provider] || "API Key") + " here";
-                const keyLabel = document.getElementById("ai-api-key-label");
-                if (keyLabel) keyLabel.textContent = labels[provider] || "AI API Key";
-            }
-        }
-
-        async function saveTranslationKey() {
-            const input = document.getElementById("google-translate-api-key-input");
-            const value = input ? input.value.trim() : "";
-            if (!value) {
-                alert("Paste a Google Cloud Translation API key first.");
-                return;
-            }
-
-            const previous = getTranslationKey();
-            setTranslationKey(value);
-            try {
-                const test = await googleCloudTranslate("Hello", "en", "de");
-                updateApiStatusHeader();
-                alert('Google Cloud Translation connected successfully: "' + test + '"');
-            } catch (e) {
-                setTranslationKey(previous);
-                updateApiStatusHeader();
-                alert("Google Cloud Translation test failed: " + (e && e.message ? e.message : String(e)));
-            }
-        }
-
-        function clearTranslationKey() {
-            setTranslationKey("");
-            const input = document.getElementById("google-translate-api-key-input");
-            if (input) input.value = "";
-            updateApiStatusHeader();
-        }
-
-        async function saveAISettings() {
-            const providerSelect = document.getElementById("ai-provider-select");
-            const keyInput = document.getElementById("ai-api-key-input");
-            const modelInput = document.getElementById("ai-model-input");
-
-            const provider = providerSelect ? providerSelect.value : "gemini";
-            const key = keyInput ? keyInput.value.trim() : "";
-            const model = modelInput ? modelInput.value.trim() : AI_DEFAULT_MODELS[provider];
-
-            if (!key) {
-                alert("Paste an API key for " + providerDisplayName(provider) + " first.");
-                return;
-            }
-
-            const oldProvider = getSelectedAIProvider();
-            const oldKey = getProviderKey(provider);
-            const oldModel = getProviderModel(provider);
-
-            setSelectedAIProvider(provider);
-            setProviderKey(provider, key);
-            setProviderModel(provider, model);
-
-            try {
-                await callAI("Reply with exactly these two words and nothing else: CONNECTION OK");
-                updateApiStatusHeader();
-                alert(providerDisplayName(provider) + " connected successfully.");
-            } catch (e) {
-                setProviderKey(provider, oldKey);
-                setProviderModel(provider, oldModel);
-                setSelectedAIProvider(oldProvider);
-                updateApiStatusHeader();
-                alert(providerDisplayName(provider) + " connection failed: " + (e && e.message ? e.message : String(e)));
-            }
-        }
-
-        function clearActiveAIKey() {
-            const select = document.getElementById("ai-provider-select");
-            const provider = select ? select.value : getSelectedAIProvider();
-            setProviderKey(provider, "");
-            const keyInput = document.getElementById("ai-api-key-input");
-            if (keyInput) keyInput.value = "";
-            updateApiStatusHeader();
-        }
-
-        function providerDisplayName(provider) {
-            if (provider === "openai") return "OpenAI";
-            if (provider === "anthropic") return "Anthropic Claude";
-            return "Google Gemini";
-        }
+        function populateServiceSettings() { updateApiStatusHeader(); }
 
         function updateApiStatusHeader() {
-            const provider = getSelectedAIProvider();
-            const aiKey = getActiveAIKey();
-            const translationKey = getTranslationKey();
-
-            const dot = document.getElementById("api-status-dot");
-            const text = document.getElementById("api-status-text");
-            const chatOverlay = document.getElementById("chat-locked-overlay");
-            const chatPill = document.getElementById("chat-status-pill");
-            const aiStatus = document.getElementById("ai-provider-status");
-            const translationStatus = document.getElementById("translation-key-status");
-            const settingsButton = document.getElementById("settings-button");
-            const settingsLabel = settingsButton?.querySelector(".settings-button-label");
-
-            if (settingsLabel) settingsLabel.textContent = aiKey ? "API Key Valid" : "Insert API Key";
-            if (settingsButton) {
-                settingsButton.dataset.keyValid = aiKey ? "true" : "false";
-                settingsButton.title = aiKey
-                    ? "API key is configured; open API key settings"
-                    : "Insert API key";
-                settingsButton.setAttribute("aria-label", settingsButton.title);
-            }
-
-            if (translationStatus) {
-                translationStatus.textContent = translationKey
-                    ? "Google Cloud Translation configured"
-                    : "Public translation fallback mode";
-            }
-
-            if (aiStatus) {
-                aiStatus.textContent = aiKey
-                    ? providerDisplayName(provider) + " configured • " + getProviderModel(provider)
-                    : "No key saved for " + providerDisplayName(provider);
-            }
-
-            if (aiKey) {
-                if (dot) dot.className = "inline-block w-2.5 h-2.5 bg-amber-400 rounded-full animate-ping";
-                if (text) {
-                    text.innerText = "API Key Valid";
-                    text.className = "text-amber-300 font-semibold";
-                }
-                if (chatOverlay) chatOverlay.classList.add("hidden");
-                if (chatPill) {
-                    chatPill.innerText = providerDisplayName(provider) + " Active";
-                    chatPill.className = "text-[9px] font-bold px-2 py-0.5 rounded-full bg-amber-50 text-amber-700 border border-amber-100";
-                }
-            } else {
-                if (dot) dot.className = "inline-block w-2.5 h-2.5 bg-emerald-400 rounded-full animate-ping";
-                if (text) {
-                    text.innerText = translationKey ? "Google Translation • AI Off" : "Free Translation • AI Off";
-                    text.className = "text-white font-semibold";
-                }
-                if (chatOverlay) chatOverlay.classList.remove("hidden");
-                if (chatPill) {
-                    chatPill.innerText = "AI Off";
-                    chatPill.className = "text-[9px] font-bold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500";
-                }
-            }
-        }
-
-        function extractOpenAIText(data) {
-            if (data && typeof data.output_text === "string" && data.output_text.trim()) {
-                return data.output_text.trim();
-            }
-            const chunks = [];
-            const output = data && Array.isArray(data.output) ? data.output : [];
-            output.forEach(item => {
-                if (!item || !Array.isArray(item.content)) return;
-                item.content.forEach(part => {
-                    if (part && typeof part.text === "string") chunks.push(part.text);
-                });
-            });
-            return chunks.join("").trim();
+            const status = document.getElementById("api-status-text");
+            if (status) status.textContent = "Tutor gateway";
+            document.getElementById("chat-locked-overlay")?.classList.add("hidden");
+            const pill = document.getElementById("chat-status-pill");
+            if (pill) pill.textContent = "OpenAI via gateway";
         }
 
         async function callAI(prompt) {
-            const provider = getSelectedAIProvider();
-            const apiKey = getProviderKey(provider);
-            const model = getProviderModel(provider);
-
-            if (!apiKey) throw new Error("No API key is saved for " + providerDisplayName(provider) + ".");
-
-            let response;
-
-            if (provider === "gemini") {
-                response = await fetch(
-                    "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "x-goog-api-key": apiKey
-                        },
-                        body: JSON.stringify({
-                            contents: [{ role: "user", parts: [{ text: prompt }] }]
-                        })
-                    }
-                );
-
-                const data = await response.json().catch(() => ({}));
-                if (!response.ok) throw new Error(data?.error?.message || ("Gemini HTTP " + response.status));
-                const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
-                if (!text) throw new Error("Gemini returned an empty response.");
-                return text;
-            }
-
-            if (provider === "openai") {
-                response = await fetch("https://api.openai.com/v1/responses", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": "Bearer " + apiKey
-                    },
-                    body: JSON.stringify({
-                        model,
-                        input: prompt,
-                        max_output_tokens: 1400
-                    })
-                });
-
-                const data = await response.json().catch(() => ({}));
-                if (!response.ok) {
-                    const msg = data?.error?.message || ("OpenAI HTTP " + response.status);
-                    throw new Error(msg);
-                }
-                const text = extractOpenAIText(data);
-                if (!text) throw new Error("OpenAI returned an empty response.");
-                return text;
-            }
-
-            if (provider === "anthropic") {
-                response = await fetch("https://api.anthropic.com/v1/messages", {
-                    method: "POST",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "x-api-key": apiKey,
-                        "anthropic-version": "2023-06-01",
-                        "anthropic-dangerous-direct-browser-access": "true"
-                    },
-                    body: JSON.stringify({
-                        model,
-                        max_tokens: 1400,
-                        messages: [{ role: "user", content: prompt }]
-                    })
-                });
-
-                const data = await response.json().catch(() => ({}));
-                if (!response.ok) {
-                    const msg = data?.error?.message || ("Anthropic HTTP " + response.status);
-                    throw new Error(msg);
-                }
-                const text = Array.isArray(data?.content)
-                    ? data.content.filter(p => p && p.type === "text").map(p => p.text || "").join("").trim()
-                    : "";
-                if (!text) throw new Error("Anthropic returned an empty response.");
-                return text;
-            }
-
-            throw new Error("Unsupported AI provider.");
+            const response = await fetch(tutorGateway + "/text", {
+                method: "POST",
+                headers: {"Content-Type":"application/json"},
+                body: JSON.stringify({prompt})
+            });
+            const data = await response.json().catch(() => ({}));
+            if (!response.ok) throw new Error(data.error || "Tutor gateway returned HTTP " + response.status);
+            if (!data.text?.trim()) throw new Error("The tutor returned an empty reply.");
+            return data.text.trim();
         }
 
         function parseAIJson(text) {
@@ -9180,39 +8792,7 @@ if (window.matchMedia("(max-width:700px)").matches) {
             }
         }
 
-        async function callAIJson(prompt) {
-            const provider = getSelectedAIProvider();
-
-            // Gemini supports direct JSON MIME requests, which reduces malformed responses.
-            if (provider === "gemini") {
-                const apiKey = getProviderKey(provider);
-                const model = getProviderModel(provider);
-                if (!apiKey) throw new Error("No Gemini API key is saved.");
-
-                const response = await fetch(
-                    "https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent",
-                    {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json",
-                            "x-goog-api-key": apiKey
-                        },
-                        body: JSON.stringify({
-                            contents: [{ role: "user", parts: [{ text: prompt }] }],
-                            generationConfig: { responseMimeType: "application/json" }
-                        })
-                    }
-                );
-
-                const data = await response.json().catch(() => ({}));
-                if (!response.ok) throw new Error(data?.error?.message || ("Gemini HTTP " + response.status));
-                const text = data?.candidates?.[0]?.content?.parts?.map(p => p.text || "").join("").trim();
-                if (!text) throw new Error("Gemini returned an empty grammar response.");
-                return parseAIJson(text);
-            }
-
-            return parseAIJson(await callAI(prompt));
-        }
+        async function callAIJson(prompt) { return parseAIJson(await callAI(prompt)); }
 
         // Offline German Case & Gender Morphological Dictionary
         const germanGrammarDictionary = {
@@ -9704,35 +9284,6 @@ if (window.matchMedia("(max-width:700px)").matches) {
                 .trim();
         }
 
-        // Official Google Cloud Translation Basic v2.
-        async function googleCloudTranslate(text, sl, tl) {
-            const apiKey = getTranslationKey();
-            if (!apiKey) throw new Error("No Google Cloud Translation API key is saved.");
-
-            const response = await fetch("https://translation.googleapis.com/language/translate/v2", {
-                method: "POST",
-                headers: {
-                    "Content-Type": "application/json; charset=utf-8",
-                    "x-goog-api-key": apiKey
-                },
-                body: JSON.stringify({
-                    q: text,
-                    source: sl,
-                    target: tl,
-                    format: "text"
-                })
-            });
-
-            const data = await response.json().catch(() => ({}));
-            if (!response.ok) {
-                throw new Error(data?.error?.message || ("Google Cloud Translation HTTP " + response.status));
-            }
-
-            const translated = data?.data?.translations?.[0]?.translatedText;
-            if (!translated) throw new Error("Google Cloud Translation returned no translated text.");
-            return sanitizeTranslation(decodeHtmlEntities(translated));
-        }
-
         function decodeHtmlEntities(text) {
             const box = document.createElement("textarea");
             box.innerHTML = text || "";
@@ -9767,14 +9318,6 @@ if (window.matchMedia("(max-width:700px)").matches) {
 
         async function googleTranslateApiCall(text, sl, tl, retries = 2, delayMs = 1000) {
             const delay = ms => new Promise(resolve => setTimeout(resolve, ms));
-
-            if (getTranslationKey()) {
-                try {
-                    return await googleCloudTranslate(text, sl, tl);
-                } catch (cloudErr) {
-                    console.warn("Google Cloud Translation failed; trying public fallback:", cloudErr);
-                }
-            }
 
             for (let attempt = 1; attempt <= retries; attempt++) {
                 try {
@@ -10284,10 +9827,10 @@ if (window.matchMedia("(max-width:700px)").matches) {
             if(selectedLanguage!=="de") return;
 
             const btn=document.getElementById("ai-parse-btn");
-            const key=getActiveAIKey();
+            const key=hasTutorGateway();
 
             if(!key){
-                alert("Add a provider key in Settings first.");
+                alert("Check the tutor gateway connection.");
                 return;
             }
 
@@ -10459,7 +10002,7 @@ Rules:
             detailCard.classList.remove("hidden");
             detailCard.scrollIntoView({ behavior: "smooth", block: "nearest" });
 
-            const apiKey = getActiveAIKey();
+            const apiKey = hasTutorGateway();
             if (apiKey) {
                 const aiButton = document.createElement("button");
                 aiButton.type = "button";
@@ -10701,7 +10244,7 @@ Before returning, verify that the explanation itself is English.`;
                 let translation = "";
 
                 // Context-sensitive translation is an explicit AI action.
-                if (getActiveAIKey()) {
+                if (hasTutorGateway()) {
                     const activeLanguage =
                         (typeof activeAppLanguage==="function" ? activeAppLanguage() : "de");
                     const languageName =
@@ -12787,43 +12330,6 @@ Plain text only.`;
 
             const clean = text.replace(/^to\s+/i, "").trim();
 
-            // Official Google Cloud Translation: omit source so Google detects it.
-            if (getTranslationKey()) {
-                try {
-                    const response = await fetch("https://translation.googleapis.com/language/translate/v2", {
-                        method: "POST",
-                        headers: {
-                            "Content-Type": "application/json; charset=utf-8",
-                            "x-goog-api-key": getTranslationKey()
-                        },
-                        body: JSON.stringify({
-                            q: clean,
-                            target: "de",
-                            format: "text"
-                        })
-                    });
-
-                    const data = await response.json().catch(() => ({}));
-                    if (!response.ok) {
-                        throw new Error(data?.error?.message || ("Google Cloud Translation HTTP " + response.status));
-                    }
-
-                    const item = data?.data?.translations?.[0];
-                    const translated = sanitizeTranslation(decodeHtmlEntities(item?.translatedText || ""));
-                    const detected = String(item?.detectedSourceLanguage || "").toLowerCase();
-
-                    if (translated) {
-                        return {
-                            text: detected === "de" ? clean : translated,
-                            detectedLanguage: detected,
-                            translated: detected !== "de"
-                        };
-                    }
-                } catch (e) {
-                    console.warn("Cloud language detection failed; trying public Google Translate:", e);
-                }
-            }
-
             // Public Google Translate also supports automatic source-language detection.
             const response = await fetch(
                 `https://translate.googleapis.com/translate_a/single?client=gtx&sl=auto&tl=de&dt=t&q=${encodeURIComponent(clean)}`
@@ -13009,8 +12515,8 @@ Plain text only.`;
             const raw = String(input?.value||"").trim();
             if (!raw) return;
 
-            if (!getActiveAIKey()) {
-                status.textContent = "Add a provider key in Settings to use Tutor conjugation.";
+            if (!hasTutorGateway()) {
+                status.textContent = "Check the tutor gateway connection.";
                 status.className = "text-[10px] font-semibold text-rose-600";
                 status.classList.remove("hidden");
                 return;
@@ -13341,7 +12847,7 @@ Rules:
 
             // Preferred path: one narrow AI lookup returns the German noun,
             // nominative article, gender, and number in one structured response.
-            if (getActiveAIKey()) {
+            if (hasTutorGateway()) {
                 try {
                     const prompt = `You are a German noun grammar lookup service.
 
@@ -13566,8 +13072,8 @@ Rules:
 
         async function askArticleFinderAI(button) {
             const resultEl = document.getElementById("article-tool-ai-result");
-            if (!getActiveAIKey()) {
-                resultEl.textContent = "Add a provider key in Settings first.";
+            if (!hasTutorGateway()) {
+                resultEl.textContent = "Check the tutor gateway connection.";
                 resultEl.classList.remove("hidden");
                 return;
             }
@@ -13661,9 +13167,9 @@ Plain text only. No Markdown, headings, bullets, or asterisks.`;
 
         async function askGrammarSectionAI(kind, button) {
             const resultEl = document.getElementById("grammar-ai-" + kind);
-            if (!getActiveAIKey()) {
+            if (!hasTutorGateway()) {
                 if (resultEl) {
-                    resultEl.textContent = "Add a provider key in Settings first.";
+                    resultEl.textContent = "Check the tutor gateway connection.";
                     resultEl.classList.remove("hidden");
                 }
                 return;
@@ -14248,7 +13754,7 @@ Plain text only. No Markdown, headings, bullets, or asterisks.`;
 
                 const errorBubble = document.createElement("div");
                 errorBubble.className = "bg-rose-50 border border-rose-100 text-rose-800 rounded-xl p-3 leading-relaxed max-w-[95%] self-start animate-fadeIn text-xs font-semibold";
-                errorBubble.innerText = "Sorry, I had trouble reaching the AI brain. Please check your API key and network connection, then try again!";
+                errorBubble.innerText = "Sorry, I had trouble reaching the AI brain. Please check your gateway connection, then try again!";
                 logEl.appendChild(errorBubble);
                 logEl.scrollTop = logEl.scrollHeight;
             }
@@ -14625,8 +14131,8 @@ Plain text only. No Markdown, headings, bullets, or asterisks.`;
             voiceTutorStatus("Wait for the tutor to finish this turn, then send your reply.","normal");
             return;
         }
-        if(!getActiveAIKey()){
-            alert("Add a provider key in Settings first.");
+        if(!hasTutorGateway()){
+            alert("Check the tutor gateway connection.");
             return;
         }
 
@@ -15859,8 +15365,8 @@ Set reply_language to "en" only when the spoken reply is primarily English; othe
 
     window.replyToVoiceTutorInEnglish=function(){
         if(voiceTutorState.phase==="processing" || voiceTutorState.speaking)return;
-        if(!getActiveAIKey()){
-            alert("Add a provider key in Settings first.");
+        if(!hasTutorGateway()){
+            alert("Check the tutor gateway connection.");
             return;
         }
         if(!voiceRecognitionConstructor()){
@@ -16044,8 +15550,8 @@ Set reply_language to "en" only when the spoken reply is primarily English; othe
     };
 
     window.startVoiceConversation=function(){
-        if(!getActiveAIKey()){
-            alert("Add a provider key in Settings first.");
+        if(!hasTutorGateway()){
+            alert("Check the tutor gateway connection.");
             return;
         }
         if(!voiceRecognitionConstructor()){
@@ -18585,7 +18091,7 @@ Set reply_language to "en" only when the spoken reply is primarily English; othe
         transText.className="block text-sm font-semibold text-blue-600 italic";
 
         try{
-            if(!getActiveAIKey()){
+            if(!hasTutorGateway()){
                 throw new Error("Context translation needs an AI key. Add one in Settings.");
             }
 
@@ -19056,7 +18562,7 @@ Requirements:
         if(currentStudyLanguage==="de") return originalGermanParseAI();
 
         const btn=document.getElementById("ai-parse-btn");
-        if(!getActiveAIKey()){ alert("Add a provider key in Settings first."); return; }
+        if(!hasTutorGateway()){ alert("Check the tutor gateway connection."); return; }
 
         const cfg=langConfig();
         const lang=currentStudyLanguage;
@@ -20467,9 +19973,9 @@ Requirements:
         const out=document.getElementById("ja-context-reading-result");
         if(!out||!rawPhrase)return;
 
-        if(!getActiveAIKey()){
+        if(!hasTutorGateway()){
             out.classList.remove("hidden");
-            out.textContent="Add a provider key in Settings first.";
+            out.textContent="Check the tutor gateway connection.";
             return;
         }
 
@@ -20552,8 +20058,8 @@ Use the sentence context to resolve ambiguous kanji readings. Do not guess from 
     window.askLanguageHelperAI=async function(topic,resultId,button){
         const resultEl=document.getElementById(resultId);
         const aiEl=document.getElementById("ai-"+resultId);
-        if(!getActiveAIKey()){
-            if(aiEl){aiEl.textContent="Add a provider key in Settings first.";aiEl.classList.remove("hidden");}
+        if(!hasTutorGateway()){
+            if(aiEl){aiEl.textContent="Check the tutor gateway connection.";aiEl.classList.remove("hidden");}
             return;
         }
         const text=resultEl?.innerText.trim()||"No result has been generated yet.";
@@ -20624,7 +20130,7 @@ Current work: ${context||"No sentence has been entered yet."}`;
                 const log=document.getElementById("chat-messages-log");
                 const error=document.createElement("div");
                 error.className="bg-rose-50 border border-rose-100 text-rose-800 rounded-xl p-3 text-xs font-semibold";
-                error.textContent="I had trouble reaching the AI tutor. Check the API key and network connection.";
+                error.textContent="I had trouble reaching the AI tutor. Check the gateway connection.";
                 log?.appendChild(error);
                 if(log)log.scrollTop=log.scrollHeight;
             }
@@ -21824,50 +21330,7 @@ Current work: ${context||"No sentence has been entered yet."}`;
         return {nodes};
     }
 
-    function resolveWorkbenchAIConfig(){
-        // Use the same provider/key storage as the rest of LanguageTutor.
-        // If Settings is currently open and contains a key the learner has loaded
-        // but not yet committed with Save, adopt that visible configuration too.
-        const providerSelect=document.getElementById("ai-provider-select");
-        const keyInput=document.getElementById("ai-api-key-input");
-        const modelInput=document.getElementById("ai-model-input");
-
-        const uiProvider=String(providerSelect?.value||"").trim();
-        const storedProvider=typeof getSelectedAIProvider==="function" ? getSelectedAIProvider() : "";
-        const provider=uiProvider || storedProvider || "gemini";
-
-        let key=typeof getProviderKey==="function" ? String(getProviderKey(provider)||"").trim() : "";
-        const visibleKey=String(keyInput?.value||"").trim();
-
-        // Only adopt the visible key when the Settings provider matches the provider
-        // being resolved. This avoids accidentally assigning a key to another service.
-        if(!key && visibleKey && (!uiProvider || uiProvider===provider)){
-            if(typeof setSelectedAIProvider==="function")setSelectedAIProvider(provider);
-            if(typeof setProviderKey==="function")setProviderKey(provider,visibleKey);
-
-            const visibleModel=String(modelInput?.value||"").trim();
-            if(visibleModel && typeof setProviderModel==="function"){
-                setProviderModel(provider,visibleModel);
-            }
-            key=visibleKey;
-            if(typeof updateApiStatusHeader==="function")updateApiStatusHeader();
-        }
-
-        // If the visible provider differs from the stored selection but already has
-        // a stored key, make that visible selection active before the AI request.
-        if(uiProvider && uiProvider!==storedProvider && key){
-            if(typeof setSelectedAIProvider==="function")setSelectedAIProvider(uiProvider);
-        }
-
-        return {
-            available:Boolean(key),
-            provider,
-            key,
-            providerName:typeof providerDisplayName==="function"
-                ? providerDisplayName(provider)
-                : provider
-        };
-    }
+    function resolveWorkbenchAIConfig(){return {available:hasTutorGateway(),provider:"openai",providerName:"OpenAI"};}
 
     const workbenchAIParseCache=new Map();
     const workbenchAIParseInflight=new Map();
@@ -22197,7 +21660,7 @@ Rules:
             if(!ai.available){
                 const unavailable=document.createElement("div");
                 unavailable.className="analysis-diagram-unavailable";
-                unavailable.innerHTML="<strong>Sentence diagram unavailable.</strong><span>AI is required for a reliable diagram. Add or select an AI API key in Settings, then try again.</span>";
+                unavailable.innerHTML="<strong>Sentence diagram unavailable.</strong><span>AI is required for a reliable diagram. Check the tutor gateway connection.</span>";
                 diagramHost.appendChild(unavailable);
                 diagramHost.dataset.loaded="1";
                 return;
@@ -22428,7 +21891,7 @@ Rules:
         };
 
         if(!ai.available){
-            renderUnavailable("AI is required for a reliable grammar analysis. Add or select an AI API key in Settings, then try again.",false);
+            renderUnavailable("AI is required for a reliable grammar analysis. Check the tutor gateway connection.",false);
             status("");
             return;
         }
@@ -22762,14 +22225,14 @@ Diagram rules:
 
     window.analysisWorkbenchWhy=async function(button){
         if(!state.sentence)return;
-        if(!getActiveAIKey()){
+        if(!hasTutorGateway()){
             clearResults();
             const card=section("Why this form?","ai");
             const msg=document.createElement("div");
             msg.className="analysis-workbench-hint";
             msg.textContent="The concise Why? explanation uses your selected AI provider.";
             card?.appendChild(msg);
-            status("Why? needs an AI API key.");
+            status("Check the tutor gateway connection.");
             return;
         }
 
@@ -23225,9 +22688,9 @@ Do not continue the conversation.`;
         const cfg=currentCoachConfig();
         const ai=(typeof resolveWorkbenchAIConfig==="function")
             ? resolveWorkbenchAIConfig()
-            : {available:Boolean(typeof getActiveAIKey==="function" && getActiveAIKey())};
+            : {available:Boolean(typeof hasTutorGateway==="function" && hasTutorGateway())};
         if(!ai.available){
-            setCoachStatus("Natural options need an AI API key. Quick translation remains available without one.","error");
+            setCoachStatus("Check the tutor gateway connection.","error");
             return;
         }
 
@@ -26101,7 +25564,7 @@ window.askTutorQuestion=async function(questionOverride=null,options={}){
 
     const ai=typeof resolveWorkbenchAIConfig==="function"
         ? resolveWorkbenchAIConfig()
-        : {available:Boolean(typeof getActiveAIKey==="function"&&getActiveAIKey())};
+        : {available:Boolean(typeof hasTutorGateway==="function"&&hasTutorGateway())};
 
     if(!ai.available || typeof callAIJson!=="function"){
         setStatus("Ask Tutor requires your selected AI provider.","error");
@@ -26184,7 +25647,7 @@ async function generateAskTutorReplyOptions(){
 
     const ai=typeof resolveWorkbenchAIConfig==="function"
         ? resolveWorkbenchAIConfig()
-        : {available:Boolean(typeof getActiveAIKey==="function"&&getActiveAIKey())};
+        : {available:Boolean(typeof hasTutorGateway==="function"&&hasTutorGateway())};
 
     if(!ai.available || typeof callAIJson!=="function"){
         setStatus("Ask Tutor requires your selected provider.","error");
@@ -26364,14 +25827,7 @@ const liveState={
     output:{text:"",start:null,end:null,timer:null}
 };
 
-function gatewayUrl(){
-    return String(localStorage.getItem(LIVE_GATEWAY_KEY)||"").trim().replace(/\/+$/,"");
-}
-function setGatewayUrl(value){
-    const clean=String(value||"").trim().replace(/\/+$/,"");
-    if(clean)localStorage.setItem(LIVE_GATEWAY_KEY,clean);
-    else localStorage.removeItem(LIVE_GATEWAY_KEY);
-}
+function gatewayUrl(){return tutorGateway;}
 function showGatewayStatus(text,tone="normal"){
     const el=document.getElementById("live-gateway-status");
     if(!el)return;
@@ -26386,31 +25842,16 @@ window.syncLiveGatewaySettingsUI=function(){
 };
 
 window.saveLiveGatewaySettings=async function(){
-    const input=document.getElementById("live-gateway-url-input");
-    const value=String(input?.value||"").trim();
-    if(!value){
-        showGatewayStatus("Paste your Cloudflare Worker URL first.","bad");
-        return;
-    }
-    setGatewayUrl(value);
     showGatewayStatus("Testing…");
     try{
         const response=await fetch(gatewayUrl()+"/health",{method:"GET",cache:"no-store"});
         const data=await response.json().catch(()=>({}));
         if(!response.ok || !data?.ok)throw new Error(data?.error||`HTTP ${response.status}`);
-        showGatewayStatus("✓ Live voice gateway connected","good");
+        showGatewayStatus("✓ Gateway connected","good");
         updateLiveButtons();
     }catch(e){
         showGatewayStatus("Gateway test failed: "+(e?.message||String(e)),"bad");
     }
-};
-
-window.clearLiveGatewaySettings=function(){
-    setGatewayUrl("");
-    const input=document.getElementById("live-gateway-url-input");
-    if(input)input.value="";
-    showGatewayStatus("Not configured");
-    updateLiveButtons();
 };
 
 function languageInfo(){
@@ -28756,7 +28197,7 @@ async function explainWording(){
   if(panel.dataset.ready==="1"){panel.hidden=false;panel.open=!panel.open;return}
   panel.hidden=false;panel.open=true;body.textContent="Tutor is examining the wording…";button.disabled=true;
   try{
-    if(typeof window.callAIJson!=="function")throw new Error("A valid API key is needed for wording help.");
+    if(typeof window.callAIJson!=="function")throw new Error("Check the tutor gateway connection.");
     const cfg=studyConfig();
     const data=await window.callAIJson(`You are the Why This Wording tool in LanguageTutor.\nTarget language: ${cfg.name}\nSelected line: ${phrase}\nExplain in concise English why this line is worded this way. Focus on the construction, word order, idiom, or register a learner is most likely to wonder about. Compare a plausible alternative only when useful. Return JSON only: {"explanation":"learner-friendly explanation"}`);
     const explanation=String(data?.explanation||data?.answer||"").trim();
@@ -31399,7 +30840,7 @@ async function runAskTranslation(){
     if(directText)directText.textContent=literal||"Translation unavailable.";
   }catch(_){if(askContext()!==context)return;if(directText)directText.textContent="Translation unavailable."}
   try{
-    if(typeof window.callAIJson!=="function")throw new Error("Add an API key for translation details.");
+    if(typeof window.callAIJson!=="function")throw new Error("Check the tutor gateway connection.");
     const cfg=languageConfig();
     const data=await window.callAIJson(`You are the translation-details tool in LanguageTutor.\nTarget language: ${cfg.name}\nSelected line: ${context}\nGive a natural direct English translation and concise learner-useful details about nuance, idiom, register, or structure. Do not repeat obvious points. Return JSON only: {"translation":"natural English translation","details":"concise explanatory details"}`);
     if(askContext()!==context || languageCode()!==(cfg.code||languageCode()))return;
@@ -31419,7 +30860,7 @@ async function runAskWhy(){
   const opened=openPanel("ask-tutor-why-section",context,"Tutor is examining the wording…");if(!opened)return;
   setCoachStatus("Tutor is examining the wording…");
   try{
-    if(typeof window.callAIJson!=="function")throw new Error("Ask Tutor requires a valid API key.");
+    if(typeof window.callAIJson!=="function")throw new Error("Check the tutor gateway connection.");
     const cfg=languageConfig();
     const data=await window.callAIJson(`You are the Why This Wording tool in LanguageTutor.\nTarget language: ${cfg.name}\nSelected line: ${context}\nExplain in concise English why this line is worded this way. Focus on the construction, word order, idiom, or register a learner is most likely to wonder about. Compare a plausible alternative only when useful. Return JSON only: {"explanation":"learner-friendly explanation"}`);
     if(askContext()!==context || languageCode()!==(cfg.code||languageCode()))return;
@@ -31479,7 +30920,7 @@ async function runAskReply(){
   const opened=openPanel("ask-tutor-reply-section",context,"Tutor is preparing reply options…");if(!opened)return;
   setCoachStatus("Tutor is preparing reply options…");
   try{
-    if(typeof window.callAIJson!=="function")throw new Error("Ask Tutor requires a valid API key.");
+    if(typeof window.callAIJson!=="function")throw new Error("Check the tutor gateway connection.");
     const cfg=languageConfig();
     const data=await window.callAIJson(`You are the reply-options tool in LanguageTutor.\nTarget language: ${cfg.name}\nConversation line to answer: ${context}\nCreate three short, natural replies the learner could say next. Option 1 is the simplest default, option 2 varies the wording, and option 3 may add personality or move the conversation forward. Notes are brief English guidance. Return JSON only: {"intro":"brief English guidance or empty string","options":[{"text":"target-language reply","note":"brief English note"},{"text":"target-language reply","note":"brief English note"},{"text":"target-language reply","note":"brief English note"}]}`);
     if(askContext()!==context || languageCode()!==(cfg.code||languageCode()))return;
@@ -32777,7 +32218,7 @@ async function explainWhy(card,text,code,button){
   if(existing.dataset.ready==="1"){existing.hidden=false;existing.open=!existing.open;return}
   const opened=openLoading(card,"why","❓ Why this wording?","Tutor is examining the wording…");button.disabled=true;
   try{
-    if(typeof window.callAIJson!=="function")throw new Error("A valid API key is needed for wording help.");
+    if(typeof window.callAIJson!=="function")throw new Error("Check the tutor gateway connection.");
     const info=languageInfo();
     const data=await window.callAIJson(`You are the Why This Wording tool in LanguageTutor.\nTarget language: ${info.name}\nSelected line: ${text}\nExplain in concise English why this line is worded this way. Focus on the construction, word order, idiom, or register a learner is most likely to wonder about. Compare a plausible alternative only when useful. Return JSON only: {"explanation":"learner-friendly explanation"}`);
     const explanation=clean(data?.explanation||data?.answer);if(explanation){renderSpokenOutput(opened.body,explanation);opened.panel.dataset.ready="1"}else opened.body.textContent="No explanation was returned.";
@@ -32815,7 +32256,7 @@ async function helpReply(card,text,code,button){
   if(existing.dataset.ready==="1"){existing.hidden=false;existing.open=!existing.open;return}
   const opened=openLoading(card,"replies","↩ Reply options","Tutor is preparing reply options…");button.disabled=true;
   try{
-    if(typeof window.callAIJson!=="function")throw new Error("A valid API key is needed for reply help.");
+    if(typeof window.callAIJson!=="function")throw new Error("Check the tutor gateway connection.");
     const info=languageInfo();
     const data=await window.callAIJson(`You are the reply-options tool in LanguageTutor.\nTarget language: ${info.name}\nConversation line to answer: ${text}\nCreate three short, natural replies the learner could say next. Option 1 is the simplest default, option 2 varies the wording, and option 3 may add personality or move the conversation forward. Notes are brief English guidance. Return JSON only: {"intro":"brief English guidance or empty string","options":[{"text":"target-language reply","note":"brief English note"},{"text":"target-language reply","note":"brief English note"},{"text":"target-language reply","note":"brief English note"}]}`);
     const options=Array.isArray(data?.options)?data.options.filter(item=>clean(item?.text)).slice(0,3):[];
