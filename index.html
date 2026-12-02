@@ -1,3 +1,6 @@
+
+
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -32943,5 +32946,102 @@ function boot(){
 if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",boot,{once:true});else boot();
 })();
 </script>
+<style>
+@layer mobileWindowBounds {
+@media (max-width:700px) {
+  .lt-mobile-window {
+    --floor:calc(var(--lt-fixed-banner-height,68px) + 4px);
+    --available:calc(100dvh - var(--floor) - 4px);
+    position:fixed!important; box-sizing:border-box!important;
+    margin:0!important; right:auto!important; bottom:auto!important;
+    top:clamp(var(--floor),var(--mobile-y,var(--floor)),calc(100dvh - 48px))!important;
+    left:clamp(0px,var(--mobile-x,4px),calc(100vw - min(100vw,var(--mobile-w,calc(100vw - 8px)))))!important;
+    width:min(100vw,var(--mobile-w,calc(100vw - 8px)))!important;
+    min-width:0!important; max-width:100vw!important;
+    min-height:0!important; max-height:min(var(--available),calc(100dvh - clamp(var(--floor),var(--mobile-y,var(--floor)),calc(100dvh - 48px)) - 4px))!important;
+    resize:none!important;
+  }
+  .lt-mobile-window[data-mobile-sized]:not([class*="minimized"]):not([class*="collapsed"]) {height:var(--mobile-h)!important}
+  .lt-mobile-grip {position:absolute;z-index:2147483647;touch-action:none;user-select:none;cursor:move}
+  .lt-mobile-grip[data-side="n"],.lt-mobile-grip[data-side="s"] {height:9px;left:20px;right:20px}
+  .lt-mobile-grip[data-side="e"],.lt-mobile-grip[data-side="w"] {width:9px;top:20px;bottom:20px}
+  .lt-mobile-grip[data-side*="n"] {top:0}
+  .lt-mobile-grip[data-side*="s"] {bottom:0}
+  .lt-mobile-grip[data-side*="w"] {left:0}
+  .lt-mobile-grip[data-side*="e"] {right:0}
+  .lt-mobile-grip.corner {width:20px;height:20px;cursor:nwse-resize}
+  .lt-mobile-grip.corner::after {content:"";position:absolute;inset:5px;border:0 solid #64748b;opacity:.7}
+  .corner[data-side*="n"]::after {border-top-width:2px}
+  .corner[data-side*="s"]::after {border-bottom-width:2px}
+  .corner[data-side*="e"]::after {border-right-width:2px}
+  .corner[data-side*="w"]::after {border-left-width:2px}
+}}
+.lt-mobile-grip {display:none}
+@media(max-width:700px){.lt-mobile-grip {display:block}}
+</style>
+<script>
+(()=>{
+ const mobile=matchMedia("(max-width:700px)");
+ const ids="tutor-controls-window voice-transcript-window language-coach-window language-tools-window quick-translate-window analysis-workbench-window special-character-palette floating-kana-tool saved-transcripts-window text-transcript-window conversation-settings-window".split(" ");
+ function install(){
+   if(!mobile.matches)return;
+   for(const id of ids){
+     const panel=document.getElementById(id);
+     if(!panel||panel.querySelector(":scope > .lt-mobile-grip"))continue;
+     panel.classList.add("lt-mobile-window");
+     for(const side of ["n","s","e","w","nw","ne","sw","se"]){
+       const grip=document.createElement("span");
+       grip.className="lt-mobile-grip"+(side.length===2?" corner":"");
+       grip.dataset.side=side;
+       grip.title=side.length===2?"Drag to resize":"Drag to move";
+       panel.append(grip);
+     }
+   }
+ }
+ const observer=new MutationObserver(records=>{
+   if(mobile.matches&&records.some(record=>Array.from(record.addedNodes).some(node=>node.nodeType===1&&!node.classList.contains("lt-mobile-grip"))))install();
+ });
+ observer.observe(document.body,{childList:true,subtree:true});
+ mobile.addEventListener("change",install);install();
+ const clamp=(n,lo,hi)=>Math.min(Math.max(lo,hi),Math.max(lo,n));
+ let gesture;
+ window.addEventListener("pointerdown",event=>{
+   const grip=event.target.closest?.(".lt-mobile-grip");
+   if(!mobile.matches||!grip||gesture||event.button!==0)return;
+   const panel=grip.parentElement;
+   window.bringFloatingWindowToFront?.(panel);
+   gesture={panel,side:grip.dataset.side,rect:panel.getBoundingClientRect(),x:event.clientX,y:event.clientY,id:event.pointerId};
+   grip.setPointerCapture(event.pointerId);
+   event.preventDefault();event.stopImmediatePropagation();
+ },true);
+ window.addEventListener("pointermove",event=>{
+   if(!gesture||gesture.id!==event.pointerId)return;
+   const {panel,rect,side}=gesture,dx=event.clientX-gesture.x,dy=event.clientY-gesture.y;
+   const floor=(document.getElementById("language-header")?.getBoundingClientRect().bottom||0)+4;
+   const right=document.documentElement.clientWidth,bottom=innerHeight-4;
+   let x=rect.left,y=rect.top,w=rect.width,h=rect.height;
+   if(side.length===1){
+     x=clamp(x+dx,0,right-w);y=clamp(y+dy,floor,bottom-h);
+   }else{
+     const minW=Math.min(180,right),minH=Math.min(100,bottom-floor);
+     if(side.includes("w")){x=clamp(x+dx,0,rect.right-minW);w=rect.right-x}
+     else w=clamp(w+dx,minW,right-x);
+     if(side.includes("n")){y=clamp(y+dy,floor,rect.bottom-minH);h=rect.bottom-y}
+     else h=clamp(h+dy,minH,bottom-y);
+     panel.dataset.mobileSized="";
+     panel.style.setProperty("--mobile-w",w+"px");panel.style.setProperty("--mobile-h",h+"px");
+   }
+   panel.style.setProperty("--mobile-x",x+"px");panel.style.setProperty("--mobile-y",y+"px");
+   event.preventDefault();event.stopImmediatePropagation();
+ },true);
+ for(const type of ["pointerup","pointercancel","lostpointercapture"])window.addEventListener(type,event=>{
+   if(gesture?.id===event.pointerId)gesture=null;
+ },true);
+})();
+</script>
 </body>
 </html>
+
+
+
+
