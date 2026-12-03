@@ -1,6 +1,3 @@
-
-
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -28393,7 +28390,7 @@ else makePanel();
 function setPrimaryLabels(){
   const labels={
     "#tutor-controls-window .primary-workspace-window-title":"💬 Chat with Tutor",
-    "#voice-transcript-window .voice-transcript-window-title":document.body.classList.contains("lt-student-mode")?"Chat Tutor":"📝 Chat Transcript",
+    "#voice-transcript-window .voice-transcript-window-title":document.body.classList.contains("lt-student-mode")?"💬 Chat with Tutor":"📝 Chat Transcript",
     "#language-coach-window .language-coach-title":"❓ Ask Tutor",
     "#language-tools-window .primary-workspace-window-title":"🧰 Study Tools",
     "#conversation-settings-window .conversation-settings-title":"⚙ Chat Settings"
@@ -31499,11 +31496,11 @@ function setExpandedGeometry(name,left,top,width,height){
   Object.assign(win.style,{left:left+"px",top:top+"px",right:"auto",bottom:"auto"});
   if(!isMinimized(win))Object.assign(win.style,{width:width+"px",height:height+"px"});
 }
-function stackMobile(reset=false,preset=null){
+function stackMobile(reset=false,preset=null,names=null){
   let y=(document.getElementById("language-header")?.offsetHeight||68)+12;
-  const items=Object.keys(definitions).map(name=>({name,item:entry(name)}))
+  const items=(names||Object.keys(definitions)).map(name=>({name,item:entry(name)}))
     .filter(({item})=>item&&!item.win.hidden&&(!preset||getComputedStyle(item.win).display!=="none"));
-  if(!reset)items.sort((a,b)=>point(a.item.win).top-point(b.item.win).top);
+  if(!reset&&!names)items.sort((a,b)=>point(a.item.win).top-point(b.item.win).top);
   for(const {name,item} of items){
     const small=isMinimized(item.win);
     const size=expandedSize(name,item);
@@ -31514,7 +31511,7 @@ function stackMobile(reset=false,preset=null){
     applyGeometry(name,{left:preset?.gutter??12,top:y,width,height});
     y+=(small?item.win.getBoundingClientRect().height||52:height)+12;
   }
-  if(preset)document.documentElement.style.setProperty("--lt-mobile-canvas-height",Math.max(innerHeight*3,y+150)+"px");
+  if(preset||names)document.documentElement.style.setProperty("--lt-mobile-canvas-height",Math.max(innerHeight*3,y+150)+"px");
 }
 const windowPresets={
   compact:{scale:.8,height:.48,gutter:20},
@@ -31526,13 +31523,8 @@ function applyWindowPreset(name){
   if(!preset)return;
   const student=document.body.classList.contains("lt-student-mode");
   if(!desktop()){
-    document.documentElement.dataset.ltMobileWindowSize=name;
     if(!student){stackMobile(false,preset);return}
-    const item=entry("translate");
-    if(item&&!item.win.hidden){
-      applyGeometry("translate",{...point(item.win),width:innerWidth-preset.gutter*2,
-        height:Math.round(innerHeight*preset.height*.65)});
-    }
+    stackMobile(false,preset,["transcript","translate"]);
     return;
   }
   for(const key of student?["transcript","translate"]:Object.keys(definitions)){
@@ -31693,7 +31685,7 @@ function action(name){
   if(name==="tidy"||name==="minimize"){
     document.querySelectorAll("[data-lt-mobile-expanded]").forEach(panel=>{delete panel.dataset.ltMobileExpanded});
   }
-  if(document.body.classList.contains("lt-student-mode")&&window.applyStudentWindowLayout?.(name))return;
+  if(document.body.classList.contains("lt-student-mode")&&window.applyStudentWindowLayout?.(name,()=>stackMobile(false,null,["transcript","translate"])))return;
   if(name==="minimize")Object.keys(definitions).forEach(key=>setMinimized(key,true));
   if(name==="chat"){core.forEach(key=>setMinimized(key,false));supporting.forEach(key=>setMinimized(key,true))}
   if(name==="all")Object.keys(definitions).forEach(key=>{const panel=entry(key)?.win;if(panel)panel.hidden=false;setMinimized(key,false)});
@@ -31756,9 +31748,12 @@ function buildMenu(){
   popover.append(speech);
   speech.addEventListener("click",()=>{
     closeMenu();
-    if(document.body.classList.contains("lt-student-mode")){
-      const details=document.getElementById("student-conversation-settings");
-      if(details){details.open=true;details.scrollIntoView({block:"center"})}
+    const details=document.getElementById("student-conversation-settings");
+    if(details){
+      const chat=details.closest("#tutor-controls-window,#voice-transcript-window");
+      if(chat?.classList.contains("all-floating-minimized"))chat.querySelector(".all-floating-minimize")?.click();
+      window.bringFloatingWindowToFront?.(chat);
+      details.open=true;details.scrollIntoView({block:"center"});
     }else{
       window.openConversationSettingsWindow?.();
       const panel=document.getElementById("conversation-settings-window");
@@ -32068,10 +32063,8 @@ body.lt-student-mode #voice-chat-messages-log{
 .lt-student-settings-host{max-height:min(48vh,430px);overflow:auto;padding:10px;border-top:1px solid #dbeafe;background:#fff}
 .lt-student-settings-host #chat-settings-controls{display:block!important;width:100%!important}
 .lt-student-composer-host{flex:0 0 auto;padding:9px 12px;border-top:1px solid #cbd5e1;background:#f8fafc}
-body.lt-student-mode #unified-text-entry{display:block!important;margin:0!important;border:0!important;padding:0!important;box-shadow:none!important;background:transparent!important}
-body.lt-student-mode #conversation-live-voice-btn,
-body.lt-student-mode #conversation-keyboard-btn,
-body.lt-student-mode #voice-text-english-btn{display:none!important}
+#student-composer-host #unified-text-entry{display:block!important;margin:0!important;border:0!important;padding:0!important;box-shadow:none!important;background:transparent!important}
+#student-composer-host #conversation-live-voice-btn{display:none!important}
 .lt-student-turn-actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px;padding-top:8px;border-top:1px solid rgba(148,163,184,.28)}
 .lt-student-turn-actions button{
   min-height:29px;padding:5px 8px;border:1px solid #cbd5e1;border-radius:8px;background:#fff;
@@ -32118,22 +32111,12 @@ body.lt-student-mode #voice-text-english-btn{display:none!important}
 @media(max-width:700px){
   body{padding-top:var(--lt-fixed-banner-height,68px)!important}
   #language-header{position:fixed!important;top:0!important;left:0!important;right:0!important;z-index:2147483500!important}
-  body.lt-student-mode #voice-transcript-window{
-    position:fixed!important;
-    left:0!important;right:0!important;top:var(--lt-fixed-banner-height,68px)!important;bottom:0!important;
-    width:100vw!important;height:auto!important;border-radius:0!important;border-left:0!important;border-right:0!important;
-    min-width:0!important;max-width:none!important;resize:none!important;
-  }
   body.lt-student-mode #voice-transcript-window::after{display:none!important}
   body.lt-student-mode #saved-transcripts-window:not([hidden]){
     left:0!important;right:0!important;top:var(--lt-fixed-banner-height,68px)!important;bottom:0!important;
     width:100vw!important;height:auto!important;min-height:0!important;border-radius:0!important;
     border-left:0!important;border-right:0!important;resize:none!important;
   }
-  body.lt-student-mode #voice-transcript-drag-handle{padding:9px 11px!important}
-  body.lt-student-mode #voice-transcript-drag-handle{cursor:default!important;touch-action:auto!important}
-  body.lt-student-mode #voice-transcript-window #voice-transcript-drag-handle .all-floating-minimize,
-  body.lt-student-mode #voice-transcript-window > .lt-mobile-grip{display:none!important}
   body.lt-student-mode #voice-transcript-window:not(.all-floating-minimized) #voice-chat-messages-log{
     min-height:0!important;
   }
@@ -32160,6 +32143,7 @@ const STUDENT_GEOMETRY_KEY="languagetutor_student_chat_geometry_v417";
 const MOBILE="(max-width:700px)";
 const minimizedClasses=["all-floating-minimized","voice-transcript-collapsed","conversation-shared-collapsed","is-minimized"];
 const positionProps=["left","top","right","bottom","width","height"];
+const mobilePositionProps=["--mobile-x","--mobile-y","--mobile-w","--mobile-h"];
 let active=false,priorTranscript=null,priorQuick=null,settingsHome=null,composerHome=null,logObserver=null,stateObserver=null,scanQueued=false;
 let headerObserver=null,studentResizeObserver=null,studentDrag=null;
 const clean=value=>String(value||"").trim();
@@ -32173,14 +32157,23 @@ function savedMode(){try{return localStorage.getItem(MODE_KEY)||""}catch(_){retu
 function savedStudentHeight(){try{return Number(localStorage.getItem(STUDENT_HEIGHT_KEY)||0)||0}catch(_){return 0}}
 function savedStudentGeometry(){try{return JSON.parse(localStorage.getItem(STUDENT_GEOMETRY_KEY)||"null")||null}catch(_){return null}}
 function inlineStyles(win){
-  const values={};positionProps.forEach(prop=>values[prop]={value:win.style.getPropertyValue(prop),priority:win.style.getPropertyPriority(prop)});return values;
+  return Object.fromEntries([...positionProps,...mobilePositionProps].map(prop=>[prop,{value:win.style.getPropertyValue(prop),priority:win.style.getPropertyPriority(prop)}]));
 }
 function restoreInlineStyles(win,values){
   if(!win||!values)return;
-  positionProps.forEach(prop=>{const saved=values[prop];if(saved?.value)win.style.setProperty(prop,saved.value,saved.priority||"");else win.style.removeProperty(prop)});
+  Object.entries(values).forEach(([prop,saved])=>{if(saved.value)win.style.setProperty(prop,saved.value,saved.priority||"");else win.style.removeProperty(prop)});
 }
 function applyStudentGeometry(win){
-  if(!win||matchMedia(MOBILE).matches)return;
+  if(!win)return;
+  if(matchMedia(MOBILE).matches){
+    const header=document.getElementById("language-header")?.offsetHeight||68;
+    const height=Math.min(Math.max(320,Math.round(innerHeight*.72)),Math.max(240,innerHeight-header-24));
+    for(const [key,value] of Object.entries({x:12,y:header+12,w:innerWidth-24,h:height})){
+      win.style.setProperty("--mobile-"+key,value+"px");
+    }
+    win.dataset.mobileSized="";
+    return;
+  }
   const saved=savedStudentGeometry(),legacyHeight=savedStudentHeight();
   positionProps.forEach(prop=>win.style.removeProperty(prop));
   if(saved?.left!=null)win.style.setProperty("left",Math.max(8,Math.min(Number(saved.left)||8,innerWidth-120))+"px","important");
@@ -32223,6 +32216,7 @@ function ensureTranscriptOpen(){
   if(!priorTranscript){
     priorTranscript={
       hidden:win.hidden,
+      mobileSized:win.hasAttribute("data-mobile-sized"),
       classes:minimizedClasses.filter(name=>win.classList.contains(name)),
       styles:inlineStyles(win)
     };
@@ -32234,7 +32228,7 @@ function ensureTranscriptOpen(){
 function showStudentQuickTranslate(){
   const quick=document.getElementById("quick-translate-window");
   if(!quick){setTimeout(()=>{if(active)showStudentQuickTranslate()},180);return}
-  if(!priorQuick)priorQuick={hidden:quick.hidden,styles:inlineStyles(quick),z:quick.style.getPropertyValue("z-index"),priority:quick.style.getPropertyPriority("z-index")};
+  if(!priorQuick)priorQuick={hidden:quick.hidden,mobileSized:quick.hasAttribute("data-mobile-sized"),styles:inlineStyles(quick),z:quick.style.getPropertyValue("z-index"),priority:quick.style.getPropertyPriority("z-index")};
   quick.hidden=false;quick.removeAttribute("hidden");
   const chat=document.getElementById("voice-transcript-window");
   bringStudentWindowFront(matchMedia(MOBILE).matches&&chat?chat:quick);
@@ -32243,6 +32237,7 @@ function restoreQuickTranslate(){
   const quick=document.getElementById("quick-translate-window");if(!quick||!priorQuick)return;
   if(priorQuick.z)quick.style.setProperty("z-index",priorQuick.z,priorQuick.priority||"");else quick.style.removeProperty("z-index");
   restoreInlineStyles(quick,priorQuick.styles);
+  quick.toggleAttribute("data-mobile-sized",priorQuick.mobileSized);
   quick.hidden=priorQuick.hidden;if(priorQuick.hidden)quick.setAttribute("hidden","");priorQuick=null;
 }
 function bringStudentWindowFront(target){
@@ -32252,7 +32247,7 @@ function bringStudentWindowFront(target){
   windows.forEach((win,index)=>win.style.setProperty("z-index",String(2147483300+(index*10)),"important"));
   target.style.setProperty("z-index","2147483460","important");
 }
-window.applyStudentWindowLayout=function(action){
+window.applyStudentWindowLayout=function(action,tidyMobile){
   if(!active||!["all","minimize","tidy"].includes(action))return false;
   const body=document.body;
   if(action==="minimize"){
@@ -32264,10 +32259,13 @@ window.applyStudentWindowLayout=function(action){
   const chat=document.getElementById("voice-transcript-window"),quick=document.getElementById("quick-translate-window");
   if(chat?.hidden)ensureTranscriptOpen();
   showStudentQuickTranslate();
-  if(quick?.classList.contains("quick-translate-minimized"))quick.querySelector(".quick-translate-minimize")?.click();
+  if(action==="all"){
+    if(chat?.classList.contains("all-floating-minimized"))chat.querySelector(".all-floating-minimize")?.click();
+    if(quick?.classList.contains("quick-translate-minimized"))quick.querySelector(".quick-translate-minimize")?.click();
+  }
   if(action==="tidy"&&chat){
     if(matchMedia(MOBILE).matches){
-      body.classList.add("lt-student-windows-stacked");
+      tidyMobile?.();
     }else{
       const gap=12,width=document.documentElement.clientWidth;
       const top=(document.getElementById("language-header")?.getBoundingClientRect().height||76)+gap;
@@ -32306,8 +32304,6 @@ function moveStudentDrag(event){
 function endStudentDrag(event){if(!studentDrag||event?.pointerId!==studentDrag.pointerId)return;rememberStudentGeometry(studentDrag.win);ensureStudentCanvas(studentDrag.win);studentDrag=null}
 function buildConsole(){
   let console=document.getElementById("student-conversation-console");if(console)return console;
-  const view=document.getElementById("conversation-view"),titlebar=document.getElementById("voice-transcript-drag-handle");
-  if(!view||!titlebar)return null;
   console=document.createElement("section");console.id="student-conversation-console";console.className="lt-student-console";
   console.innerHTML=`<div class="lt-student-main-controls">
     <button type="button" id="student-start-chat" class="lt-student-start">🎙 Start</button>
@@ -32324,7 +32320,6 @@ function buildConsole(){
   <details id="student-conversation-settings" class="lt-student-settings">
     <summary>⚙ Conversation settings</summary><div id="student-settings-host" class="lt-student-settings-host"></div>
   </details>`;
-  titlebar.insertAdjacentElement("afterend",console);
   console.querySelector("#student-start-chat")?.addEventListener("click",()=>trigger("voice-start-btn"));
   console.querySelector("#student-stop-chat")?.addEventListener("click",()=>trigger("voice-stop-btn"));
   console.querySelector("#student-restate")?.addEventListener("click",()=>trigger("voice-restate-btn"));
@@ -32335,16 +32330,22 @@ function buildConsole(){
   return console;
 }
 function mountSharedControls(){
-  const console=buildConsole();if(!console)return;
+  const parent=document.getElementById(active?"conversation-view":"tutor-controls-window-body");
+  if(!parent)return false;
+  const console=buildConsole();
+  if(active)document.getElementById("voice-transcript-drag-handle").insertAdjacentElement("afterend",console);
+  else parent.prepend(console);
   const settings=document.getElementById("chat-settings-controls");
   if(settings){if(!settingsHome)settingsHome=captureHome(settings);console.querySelector("#student-settings-host")?.appendChild(settings)}
   const composer=document.getElementById("unified-text-entry");
   if(composer){
     if(!composerHome)composerHome=captureHome(composer);
     let host=document.getElementById("student-composer-host");
-    if(!host){host=document.createElement("div");host.id="student-composer-host";host.className="lt-student-composer-host";document.getElementById("conversation-view")?.appendChild(host)}
+    if(!host){host=document.createElement("div");host.id="student-composer-host";host.className="lt-student-composer-host"}
+    if(active)parent.appendChild(host);else console.after(host);
     host.appendChild(composer);
   }
+  return true;
 }
 function restoreSharedControls(){
   restoreHome(settingsHome);restoreHome(composerHome);settingsHome=null;composerHome=null;
@@ -32352,7 +32353,6 @@ function restoreSharedControls(){
   document.getElementById("student-conversation-console")?.remove();
 }
 function syncControls(){
-  if(!active)return;
   const sourceStart=document.getElementById("voice-start-btn"),sourceStop=document.getElementById("voice-stop-btn"),sourceRestate=document.getElementById("voice-restate-btn");
   const start=document.getElementById("student-start-chat"),stop=document.getElementById("student-stop-chat"),restate=document.getElementById("student-restate");
   const stopHidden=!sourceStop||sourceStop.hidden||sourceStop.classList.contains("hidden");
@@ -32496,10 +32496,10 @@ function watchState(){
 function setTitle(student){
   const title=document.getElementById("voice-transcript-window-title"),subtitle=document.querySelector("#voice-transcript-window .voice-transcript-window-subtitle");
   const mobile=matchMedia(MOBILE).matches;
-  if(title)title.textContent=student?(mobile?"Chat with Tutor":"Chat Tutor"):(mobile?"Chat Transcript":"📝 Chat Transcript");
-  if(subtitle)subtitle.textContent=student?"Speak, review each line, and get help replying":"Review, translate, and study conversation turns";
+  if(title)title.textContent=student?(mobile?"Chat with Tutor":"💬 Chat with Tutor"):(mobile?"Chat Transcript":"📝 Chat Transcript");
+  if(subtitle)subtitle.textContent=student?"Voice, text, and chat controls":"Review, translate, and study conversation turns";
   const win=document.getElementById("voice-transcript-window");
-  if(win)win.setAttribute("aria-label",student&&mobile?"Chat with Tutor":"Tutor conversation workspace");
+  if(win)win.setAttribute("aria-label",student?"Chat with Tutor":"Tutor conversation workspace");
   window.syncQuickTranslateWorkspaceMode?.();
 }
 function refreshMenu(){
@@ -32516,13 +32516,16 @@ function refreshMenu(){
 function enterStudent(persist=true){
   if(active){refreshMenu();return}
   const win=ensureTranscriptOpen();if(!win)return;
+  document.querySelectorAll("[data-lt-mobile-expanded]").forEach(panel=>{delete panel.dataset.ltMobileExpanded});
   active=true;document.body.classList.add("lt-student-mode");document.body.dataset.workspaceMode="student";
   applyStudentGeometry(win);showStudentQuickTranslate();
   syncStudentHeader();
   if(!headerObserver&&"ResizeObserver" in window){headerObserver=new ResizeObserver(syncStudentHeader);const header=document.getElementById("language-header");if(header)headerObserver.observe(header)}
   if("ResizeObserver" in window){studentResizeObserver?.disconnect();studentResizeObserver=new ResizeObserver(()=>{if(active){rememberStudentGeometry(win);ensureStudentCanvas(win)}});studentResizeObserver.observe(win)}
-  buildConsole();mountSharedControls();setTitle(true);watchTranscript();watchState();scanTurns();
+  mountSharedControls();setTitle(true);watchTranscript();watchState();scanTurns();
   requestAnimationFrame(()=>{
+    if(!active)return;
+    if(matchMedia(MOBILE).matches)scrollTo({top:0,behavior:"auto"});
     window.scrollChatTranscriptToLatest?.();syncControls();ensureStudentCanvas(win);
     document.body.classList.remove("lt-student-starting");
   });
@@ -32531,16 +32534,19 @@ function enterStudent(persist=true){
 function enterAdvanced(persist=true){
   if(!active){
     document.body.classList.remove("lt-student-mode","lt-student-starting");document.body.dataset.workspaceMode="advanced";
+    if(mountSharedControls())watchState();
     setTitle(false);if(persist)storeMode("advanced");refreshMenu();return;
   }
   active=false;logObserver?.disconnect();stateObserver?.disconnect();studentResizeObserver?.disconnect();
-  document.body.classList.remove("lt-student-mode","lt-student-starting","lt-student-windows-minimized","lt-student-windows-stacked");document.body.dataset.workspaceMode="advanced";
-  restoreSharedControls();setTitle(false);
+  document.querySelectorAll("[data-lt-mobile-expanded]").forEach(panel=>{delete panel.dataset.ltMobileExpanded});
+  document.body.classList.remove("lt-student-mode","lt-student-starting","lt-student-windows-minimized");document.body.dataset.workspaceMode="advanced";
+  restoreSharedControls();mountSharedControls();watchState();setTitle(false);
   const win=document.getElementById("voice-transcript-window");
   if(win&&priorTranscript){
     rememberStudentGeometry(win);
     minimizedClasses.forEach(name=>win.classList.remove(name));priorTranscript.classes.forEach(name=>win.classList.add(name));
     restoreInlineStyles(win,priorTranscript.styles);
+    win.toggleAttribute("data-mobile-sized",priorTranscript.mobileSized);
     win.hidden=priorTranscript.hidden;if(priorTranscript.hidden)win.setAttribute("hidden","")
   }
   restoreQuickTranslate();priorTranscript=null;if(persist)storeMode("advanced");refreshMenu();window.ensureWorkspaceCanvasHeight?.();
@@ -32571,7 +32577,7 @@ function installMenuChoices(){
     quick.hidden=false;
     if(quick.classList.contains("quick-translate-minimized"))quick.querySelector(".quick-translate-minimize")?.click();
     bringStudentWindowFront(quick);
-    if(document.body.classList.contains("lt-student-windows-stacked"))quick.scrollIntoView({block:"start"});
+    quick.scrollIntoView({block:"nearest"});
     popover.hidden=true;document.body.classList.remove("lt-layout-menu-open");
     document.getElementById("settings-button")?.setAttribute("aria-expanded","false");
   });
@@ -32636,15 +32642,6 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     z-index:2147483490!important;
   }
   .lt-mobile-window[data-lt-mobile-expanded] > .lt-mobile-grip{display:none!important}
-  body.lt-student-mode.lt-student-windows-stacked #voice-transcript-window:not([data-lt-mobile-expanded]){
-    position:absolute!important;left:8px!important;right:8px!important;
-    top:var(--lt-fixed-banner-height,68px)!important;bottom:auto!important;
-    width:auto!important;height:calc(100dvh - var(--lt-fixed-banner-height,68px))!important;
-  }
-  body.lt-student-mode.lt-student-windows-stacked #quick-translate-window:not([data-lt-mobile-expanded]){
-    position:absolute!important;top:calc(100dvh + 12px)!important;left:12px!important;
-    scroll-margin-top:calc(var(--lt-fixed-banner-height,68px) + 8px);
-  }
   .lt-mobile-grip {position:absolute;z-index:2147483647;touch-action:none;user-select:none;cursor:move}
   .lt-mobile-grip[data-side="n"],.lt-mobile-grip[data-side="s"] {height:9px;left:20px;right:20px}
   .lt-mobile-grip[data-side="e"],.lt-mobile-grip[data-side="w"] {width:9px;top:20px;bottom:20px}
@@ -33159,11 +33156,14 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
     if(!mobile.matches||!migrationNeeded)return;
     const japanese=document.body.dataset.studyLanguage==="ja";
     const activeSpecs=specs.filter(spec=>japanese?spec.id!=="special-character-palette":spec.id!=="floating-kana-tool");
-    activeSpecs.forEach(spec=>{const panel=install(spec);if(panel){panel.hidden=false;setMinimized(spec,!spec.open)}});
+    const layoutSpecs=document.body.classList.contains("lt-student-mode")
+      ?activeSpecs.filter(spec=>!["voice-transcript-window","quick-translate-window"].includes(spec.id))
+      :activeSpecs;
+    layoutSpecs.forEach(spec=>{const panel=install(spec);if(panel){panel.hidden=false;setMinimized(spec,!spec.open)}});
     setTimeout(()=>{
       let y=Math.ceil(document.getElementById("language-header")?.getBoundingClientRect().height||80)+14;
       const width=Math.max(180,innerWidth-24),expanded=Math.round(Math.min(560,innerHeight*.62));
-      activeSpecs.forEach(spec=>{
+      layoutSpecs.forEach(spec=>{
         const panel=install(spec);if(!panel||panel.hidden)return;
         const small=minimized(panel),height=small?64:expanded;
         panel.style.setProperty("--mobile-x","12px");panel.style.setProperty("--mobile-y",y+"px");
@@ -33238,6 +33238,29 @@ if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",
 })();
 </script>
 <style id="language-tutor-sizing-preferences">
+body.lt-student-mode #voice-transcript-window{
+  --lt-window-accent:#2563eb;
+  --lt-window-border:#60a5fa;
+  --lt-window-title-bg:linear-gradient(135deg,#bfdbfe 0%,#dbeafe 100%);
+  --lt-window-title-ink:#1e3a8a;
+  --lt-window-helper-ink:#3f5f91;
+  --lt-window-halo:rgba(37,99,235,.16);
+}
+#tutor-controls-window:has(#student-conversation-console) :is(
+  .tutor-saved-transcripts-btn,#voice-start-btn,#voice-stop-btn,
+  #voice-restate-btn,#voice-english-turn-btn,#voice-new-chat-btn
+){display:none!important}
+#tutor-controls-window-body:has(>#student-conversation-console){padding:0!important}
+@media(min-width:701px){
+  #tutor-controls-window .primary-workspace-titlebar,
+  body.lt-student-mode #voice-transcript-window #voice-transcript-drag-handle{
+    box-sizing:border-box!important;flex:0 0 52px!important;height:52px!important;
+    min-height:52px!important;padding:6px 10px 6px 13px!important;gap:8px!important;
+  }
+  body.lt-student-mode #voice-transcript-window #voice-transcript-drag-handle>.all-floating-minimize{
+    position:static!important;margin-left:auto!important;
+  }
+}
 #student-restore-windows{display:none}
 body.lt-student-mode.lt-student-windows-minimized :is(#voice-transcript-window,#quick-translate-window,#saved-transcripts-window){
   display:none!important
@@ -33279,21 +33302,6 @@ html:is([data-lt-text-size="larger"],[data-lt-text-size="largest"]) :is(
   #quick-translate-window #ask-tutor-quick-translate-input
 ){font-size:var(--lt-entry-size)!important}
 
-@media(max-width:700px){
-  html[data-lt-mobile-window-size="compact"] body.lt-student-mode #voice-transcript-window{
-    left:12px!important;right:12px!important;
-    bottom:clamp(0px,calc(100dvh - var(--lt-fixed-banner-height,68px) - 330px),20dvh)!important;
-    width:auto!important;min-height:0!important;border-radius:12px!important;
-  }
-  html[data-lt-mobile-window-size="standard"] body.lt-student-mode #voice-transcript-window{
-    bottom:clamp(0px,calc(100dvh - var(--lt-fixed-banner-height,68px) - 330px),8dvh)!important;
-    min-height:0!important;
-  }
-}
 </style>
 </body>
 </html>
-
-
-
-
